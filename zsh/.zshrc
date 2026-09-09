@@ -115,7 +115,7 @@ drush() {
 export HISTCONTROL=ignoreboth
 export HOMEBREW_NO_AUTO_UPDATE="1"
 export HOMEBREW_NO_ENV_HINTS=1
-export XDG_CONFIG_HOME="$HOME/.config"
+#export XDG_CONFIG_HOME="$HOME/.config"
 
 # Restart everything
 alias rsa="brew services restart sketchybar && killall AeroSpace && sleep 2 && open -a AeroSpace"
