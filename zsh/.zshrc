@@ -7,7 +7,7 @@ SAVEHIST=100000
 # Environment variables
 export MAVEN_OPTS="-Xms3072m -Xmx5120m -Djava.awt.headless=true"
 export _JAVA_OPTIONS="-Duser.language=en -Duser.country=GB"
-export JAVA_HOME=$HOME/nucl-workspace/workspace/tooling/jdk-17.0.1.jdk/Contents/Home/
+export JAVA_HOME=$HOME/nucl-workspace/workspace/tooling/jdk-25.0.2.jdk/Contents/Home/
 export nuclear_config_location=$HOME/nucl-workspace/workspace/nucleus-nuclear-config/
 export REPOS=/Users/gscara/nucl-workspace/workspace
 if [ "$(uname -s)" = "Linux" ]; then
@@ -77,33 +77,26 @@ function https-server() {
 
 # Helper function to speed up creating new worktrees
 wt() {
-    if [ $# -ne 2 ]; then
-        echo "Usage: wt <new-branch-name> <remote-branch>"
-        echo "Example: wt feature-login origin/develop"
+    if [ $# -ne 1 ]; then
+        echo "Usage: wt <local-existing-branch>"
+        echo "Example: wt bugFix"
         return 1
     fi
 
-    local NEW_BRANCH=$1
-    local REMOTE_BRANCH=$2
+    local LOCAL_BRANCH=$1
 
-    echo "Creating branch '$NEW_BRANCH' from '$REMOTE_BRANCH'..."
-    git branch ${NEW_BRANCH} ${REMOTE_BRANCH}
-
-
-
-    if [ $? -eq 0 ]; then
-        echo "Creating worktree at $HOME/worktrees/${NEW_BRANCH}..."
-        git worktree add $HOME/worktrees/${NEW_BRANCH} ${NEW_BRANCH}
-
+    if [ ! -d ${HOME}/worktrees/${LOCAL_BRANCH} ]; then
+        echo "Creating worktree at $HOME/worktrees/${LOCAL_BRANCH}..."
+        git worktree add $HOME/worktrees/${LOCAL_BRANCH} ${LOCAL_BRANCH}
         if [ $? -eq 0 ]; then
-		echo -n "Open the new worktree in VSCode? (don't forget to run yarn) [Y/n]: "
+		echo -n "Open the new worktree in VSCodium? [Y/n]: "
             read -r response
             if [[ "$response" =~ ^[Yy]$ ]] || [[ -z "$response" ]]; then
-                code $HOME/worktrees/${NEW_BRANCH}/nuclear-web-frontend/javascript
+                codium $HOME/worktrees/${LOCAL_BRANCH}
             fi
         fi
     else
-        echo "Failed to create branch. Aborting worktree creation."
+        echo "Worktree already exists!"
         return 1
     fi
 }
@@ -209,3 +202,4 @@ ddrush() {
 ccomposer() {
     docker compose exec drupal composer "$@"
 }
+export PATH=/opt/homebrew/opt/mysql-client/bin:$PATH
