@@ -28,6 +28,10 @@ local icons = {
       _0 = "􀛪",
       charging = "􀢋"
     },
+    vpn = {
+      connected = "􀎡",
+      disconnected = "􀎥",
+    },
     wifi = {
       upload = "􀄨",
       download = "􀄩",
@@ -69,6 +73,10 @@ local icons = {
       _25 = "",
       _0 = "",
       charging = ""
+    },
+    vpn = {
+      connected = "",
+      disconnected = "",
     },
     wifi = {
       upload = "",
