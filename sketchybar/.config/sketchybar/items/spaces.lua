@@ -10,24 +10,24 @@ for i = 1, 10, 1 do
     icon = {
       font = { family = settings.font.numbers },
       string = i,
-      padding_left = 15,
-      padding_right = 8,
+      padding_left = 8,
+      padding_right = 4,
       color = colors.white,
       highlight_color = colors.red,
     },
     label = {
-      padding_right = 20,
+      padding_right = 8,
       color = colors.grey,
       highlight_color = colors.white,
-      font = "sketchybar-app-font:Regular:16.0",
-      y_offset = -1,
+      font = "sketchybar-app-font:Regular:13.0",
+      y_offset = 1,
     },
     padding_right = 1,
     padding_left = 1,
     background = {
       color = colors.bg1,
       border_width = 1,
-      height = 26,
+      height = 22,
       border_color = colors.black,
     },
     popup = { background = { border_width = 5, border_color = colors.black } }
@@ -40,7 +40,7 @@ for i = 1, 10, 1 do
     background = {
       color = colors.transparent,
       border_color = colors.bg2,
-      height = 28,
+      height = 24,
       border_width = 2
     }
   })
