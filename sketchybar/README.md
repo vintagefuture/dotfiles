@@ -9,46 +9,74 @@ Key icon on the right of the bar. **Left-click** shows the current TOTP code for
 KeePassXC entry in a small popup; **click the code** to copy it and close the popup.
 **Right-click** opens KeePassXC. KeePassXC does not need to be running or unlocked.
 
-Files:
+### How it is put together
 
-| File | In git? | Purpose |
+The widget does **not** touch the main password vault. It reads a small, dedicated
+**OTP-only vault** that holds a single entry with just the TOTP secret (no password).
+That vault's own password, which is random and used nowhere else, is in the macOS Keychain.
+
+| Thing | Where | In git? |
 |---|---|---|
-| `.config/sketchybar/items/widgets/keepass.lua` | yes | Bar icon and popup |
-| `.config/sketchybar/helpers/keepass_otp.sh` | yes | Reads the code via `keepassxc-cli` |
-| `~/.config/keepass-otp/config` | **no** | Vault path and entry name (machine-specific) |
-| macOS login Keychain | **no** | KeePassXC master password |
+| Bar icon and popup | `.config/sketchybar/items/widgets/keepass.lua` | yes |
+| Reads the code via `keepassxc-cli` | `.config/sketchybar/helpers/keepass_otp.sh` | yes |
+| Vault path and entry name | `~/.config/keepass-otp/config` | **no** |
+| OTP-only vault | `~/.local/share/keepass-otp/otp.kdbx` (local, not synced) | **no** |
+| OTP-only vault's password | login Keychain, service `sketchybar-keepassxc` | **no** |
+| Main vault and its master password | wherever you keep them; **never** stored for this widget | **no** |
 
-Nothing sensitive is in this repo: the vault path, entry name and master password
-are all kept locally. Keep it that way — this repo is public.
+This repo is public: keep all of the "no" rows out of it.
+
+### Why a separate vault (read before "simplifying" this)
+
+The Keychain item is readable silently by anything running as you: any script or
+package can run `security find-generic-password -s sketchybar-keepassxc -w`. If that
+item held the **main** master password, one malicious script plus the synced `.kdbx`
+would expose every credential. With the OTP-only vault, a leak exposes only the AWS
+TOTP seed, and an attacker would still need the AWS password, which stays in the main
+vault. So: never put the main master password in the Keychain for this widget.
 
 ### Setting it up on a new Mac
 
 1. Install KeePassXC (`brew install --cask keepassxc`) and stow this package.
-2. Create the local config (outside the repo, so it can never be committed):
+2. Create the OTP-only vault in the KeePassXC app: **Database → New Database**, save it
+   as `~/.local/share/keepass-otp/otp.kdbx`, and give it a long random password
+   (generate one; you will not type it day to day).
+3. In that vault, add an entry titled e.g. `AWS MFA` with **no password**, then
+   **Entry → TOTP → Set up TOTP** and paste the secret. Get the secret from the main
+   vault's entry (**Entry → TOTP → Set up TOTP** shows it there) or re-enrol MFA in AWS.
+   Lock and close the vault.
+4. Create the local config (outside the repo):
 
    ```sh
    mkdir -p ~/.config/keepass-otp
    cat > ~/.config/keepass-otp/config <<'CONF'
-   KEEPASS_DB="$HOME/path/to/Passwords.kdbx"
-   KEEPASS_ENTRY="Title of the entry with the TOTP"
+   KEEPASS_DB="$HOME/.local/share/keepass-otp/otp.kdbx"
+   KEEPASS_ENTRY="AWS MFA"   # must match the entry title exactly
    # KEEPASS_KEYCHAIN_SERVICE="sketchybar-keepassxc"   # optional
    CONF
    chmod 600 ~/.config/keepass-otp/config
    ```
 
-3. Store the master password in the Keychain (it prompts; nothing lands in shell history):
+5. Store the **OTP vault's** password (it prompts; nothing lands in shell history):
 
    ```sh
-   security add-generic-password -a "$USER" -s sketchybar-keepassxc -w
+   security add-generic-password -U -a "$USER" -s sketchybar-keepassxc -w
    ```
 
-4. Reload: `sketchybar --reload`.
+6. Reload: `sketchybar --reload`, then click the icon.
 
 ### Common changes
 
-- **Master password changed:** `security add-generic-password -U -a "$USER" -s sketchybar-keepassxc -w`
-  (`-U` updates the existing item).
-- **Different entry or vault:** edit `~/.config/keepass-otp/config`; no reload needed.
+- **Open the OTP vault in the app** (e.g. to change the TOTP secret): copy its password with
+  `security find-generic-password -a "$USER" -s sketchybar-keepassxc -w | pbcopy`, then
+  open `~/.local/share/keepass-otp/otp.kdbx` in KeePassXC.
+- **Changed the OTP vault's password:** `security add-generic-password -U -a "$USER" -s sketchybar-keepassxc -w`
+  (`-U` updates the existing item). Changing the *main* vault's password needs nothing here.
+- **AWS MFA re-enrolled:** update the TOTP in the OTP vault (and in the main vault if you keep a copy there).
+- **Different entry:** edit `~/.config/keepass-otp/config`; no reload needed.
+- **Backup:** the OTP vault is local only. The main vault still holds the same TOTP secret, so a
+  lost Mac means rebuilding via the steps above. If you ever remove the TOTP from the main
+  vault, back up `otp.kdbx` (and its password) somewhere else first, or you risk losing AWS access.
 - **Remove the stored password:** `security delete-generic-password -a "$USER" -s sketchybar-keepassxc`
 - **Popup width:** `popup_width` at the top of `keepass.lua`.
 
@@ -62,7 +90,8 @@ to see the same exit code in a terminal.
 | no local config | 4 | Create `~/.config/keepass-otp/config` (step 2) |
 | no Keychain password | 2 | Store the password (step 3) |
 | entry not found | 3 | `KEEPASS_ENTRY` must match the entry title exactly |
-| unlock failed | other | Wrong/changed master password, or vault path wrong. If the vault uses a key file or YubiKey, `keepassxc-cli` needs `-k`/`-y` added in the script |
+| unlock failed | other | Keychain password does not match the OTP vault, or `KEEPASS_DB` is wrong. If the vault uses a key file or YubiKey, add `-k`/`-y` to the `keepassxc-cli` calls in the script |
 
-Security trade-off: any process running as you can read the Keychain item with
-`security`. Accepted for convenience; delete the item to revert to nothing stored.
+Residual risk: anything running as you can still read the OTP vault's password and
+generate AWS codes. That alone does not get into AWS without the AWS password. If you
+suspect the Mac was compromised, delete the Keychain item, then re-enrol AWS MFA.

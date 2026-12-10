@@ -6,7 +6,8 @@
 #   KEEPASS_DB=...      path to the .kdbx file
 #   KEEPASS_ENTRY=...   title of the entry holding the TOTP
 #   KEEPASS_KEYCHAIN_SERVICE=...   optional, default "sketchybar-keepassxc"
-# Master password: macOS login Keychain, generic password for that service.
+# Vault password: macOS login Keychain, generic password for that service.
+# Point KEEPASS_DB at a dedicated OTP-only vault, never the main one (see README).
 #
 # Exit codes: 2 = no Keychain item, 3 = entry not found, 4 = config missing,
 #             anything else = keepassxc-cli failure (e.g. wrong password).
