@@ -12,8 +12,8 @@ for i = 1, 10, 1 do
       string = i,
       padding_left = 8,
       padding_right = 4,
-      color = colors.white,
-      highlight_color = colors.red,
+      color = colors.grey,
+      highlight_color = colors.white,
     },
     label = {
       padding_right = 8,
@@ -67,14 +67,11 @@ for i = 1, 10, 1 do
   -- Highlight the focused workspace whenever AeroSpace reports a change
   space:subscribe("aerospace_workspace_change", function(env)
     local selected = env.FOCUSED_WORKSPACE == tostring(i)
-    local color = selected and colors.grey or colors.bg2
+    -- Selected: lighter fill, white number and icons. Others stay dimmed.
     space:set({
       icon = { highlight = selected, },
       label = { highlight = selected },
-      background = { border_color = selected and colors.black or colors.bg2 }
-    })
-    space_bracket:set({
-      background = { border_color = selected and colors.grey or colors.bg2 }
+      background = { color = selected and colors.bg2 or colors.bg1 }
     })
   end)
 
