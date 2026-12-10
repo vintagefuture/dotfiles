@@ -1,3 +1,7 @@
 .DS_Store
 **/.DS_Store
 
+
+# Local KeePassXC OTP settings must never be committed (see sketchybar/README.md)
+keepass-otp/
+**/keepass-otp.conf
