@@ -7,9 +7,6 @@ SAVEHIST=100000
 # Environment variables
 export MAVEN_OPTS="-Xms3072m -Xmx5120m -Djava.awt.headless=true"
 export _JAVA_OPTIONS="-Duser.language=en -Duser.country=GB"
-export JAVA_HOME=$HOME/nucl-workspace/workspace/tooling/jdk-25.0.2.jdk/Contents/Home/
-export nuclear_config_location=$HOME/nucl-workspace/workspace/nucleus-nuclear-config/
-export REPOS=/Users/gscara/nucl-workspace/workspace
 if [ "$(uname -s)" = "Linux" ]; then
 	SHARE_DIR=/usr/share
 else
@@ -21,8 +18,6 @@ else
 		export PATH=/opt/homebrew/bin:$PATH
 	fi
 fi
-
-export PATH=$HOME/nucl-workspace/workspace/tooling/apache-maven-3.9.12/bin:$PATH
 
 # Aliases
 source ~/.aliases
@@ -64,7 +59,7 @@ zstyle ':vcs_info:git:*' actionformats '(%b|%a%u%c) '
 eval "$(direnv hook zsh)"
 
 # Created by `pipx` on 2024-06-27 13:40:16
-export PATH="$PATH:/Users/gscara/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 
 export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 
@@ -181,7 +176,7 @@ alias as='echo "
 "'
 
 # bun completions
-[ -s "/Users/gscara/.bun/_bun" ] && source "/Users/gscara/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
@@ -203,3 +198,6 @@ ccomposer() {
     docker compose exec drupal composer "$@"
 }
 export PATH=/opt/homebrew/opt/mysql-client/bin:$PATH
+
+# Machine/work-specific settings live outside the (public) repo.
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local
