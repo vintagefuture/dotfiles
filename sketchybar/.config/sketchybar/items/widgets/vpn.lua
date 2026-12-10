@@ -36,4 +36,8 @@ vpn:subscribe("mouse.clicked", function()
   sbar.exec([[osascript -e 'tell application "System Events" to tell process "GlobalProtect" to click menu bar item 1 of menu bar 2']])
 end)
 
+sbar.add("bracket", "widgets.vpn.bracket", { vpn.name }, {
+  background = { color = colors.bg1 }
+})
+
 sbar.add("item", "widgets.vpn.padding", { position = "right", width = settings.group_paddings })

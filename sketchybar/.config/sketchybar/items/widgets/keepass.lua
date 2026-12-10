@@ -103,4 +103,8 @@ otp_code:subscribe("mouse.clicked", copy)
 otp_hint:subscribe("mouse.clicked", copy)
 keepass:subscribe("mouse.exited.global", hide)
 
+sbar.add("bracket", "widgets.keepass.bracket", { keepass.name }, {
+  background = { color = colors.bg1 }
+})
+
 sbar.add("item", "widgets.keepass.padding", { position = "right", width = settings.group_paddings })
